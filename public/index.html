@@ -315,7 +315,7 @@ function fapi(method,body){
 function carte(it,actions){
   var t=el("div",{class:"t"},[el("div",{text:/^https?:\/\//i.test(it.desc)?"Idée cadeau":it.desc})]);
   if(/^https?:\/\/\S+$/i.test((it.desc||"").trim()))t.appendChild(el("a",{href:it.desc.trim(),target:"_blank",rel:"noopener noreferrer",text:"Voir le produit ↗"}));
-  if(it.price)t.appendChild(el("div",{class:"pr",text:it.price+" €"}));
+  if(/\d/.test(it.price||""))t.appendChild(el("div",{class:"pr",text:it.price+" €"}));
   return el("div",{class:"fcard"},[vignette(it),t,actions]);
 }
 function fVue(r){
