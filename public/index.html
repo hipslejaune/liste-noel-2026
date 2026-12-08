@@ -149,7 +149,28 @@ else{try{TOKEN=localStorage.getItem("lnoel-token")||""}catch(e){}}
 if(!FAM&&TOKEN&&!location.hash){try{history.replaceState(null,"","#"+TOKEN)}catch(e){}}
 
 /* ---------- état ---------- */
-var S=null, rev=0, sale=false, saving=false, timer=null;
+var S=null, BASE=null, rev=0, sale=false, saving=false, timer=null;
+function copie(o){return JSON.parse(JSON.stringify(o))}
+/* fusion à 3 voies : mes changements (BASE -> mine) rejoués sur la version du serveur (theirs), par élément et par champ */
+function fusListe(base,mine,theirs){
+  var bm={},mm={},tm={};base.forEach(function(x){bm[x.id]=x});mine.forEach(function(x){mm[x.id]=x});theirs.forEach(function(x){tm[x.id]=x});
+  var out=theirs.filter(function(t){return !(bm[t.id]&&!mm[t.id])});          /* supprimé chez moi -> supprimé */
+  out.forEach(function(t){var b=bm[t.id],m=mm[t.id];if(!b||!m)return;
+    Object.keys(m).forEach(function(k){if(k==="items")return;if(JSON.stringify(m[k])!==JSON.stringify(b[k]))t[k]=m[k]});
+    Object.keys(b).forEach(function(k){if(k!=="items"&&!(k in m))delete t[k]});
+  });
+  mine.forEach(function(m){if(!bm[m.id]&&!tm[m.id])out.push(m)});              /* ajouté chez moi */
+  var ob=base.map(function(x){return x.id}).join(),om=mine.map(function(x){return x.id}).join();
+  if(ob!==om){var pos={};mine.forEach(function(x,i){pos[x.id]=i});var a=out.filter(function(x){return x.id in pos}).sort(function(x,y){return pos[x.id]-pos[y.id]}),r=out.filter(function(x){return !(x.id in pos)});out=a.concat(r)}
+  return out;
+}
+function fusion(base,mine,theirs){
+  var t=copie(theirs);
+  t.members=fusListe(base.members||[],mine.members||[],t.members||[]);
+  var bk={},mk={};(base.kids||[]).forEach(function(k){bk[k.id]=k});(mine.kids||[]).forEach(function(k){mk[k.id]=k});
+  (t.kids||[]).forEach(function(k){var b=bk[k.id],m=mk[k.id];if(b&&m)k.items=fusListe(b.items||[],m.items||[],k.items||[])});
+  return t;
+}
 function defaut(){
   function m(n){return {id:uid(),name:n,desc:"",img:"",imgFor:""}}
   return {
@@ -166,7 +187,7 @@ function charger(first){
   return api("GET","/api/state").then(function(r){
     if(first||(!sale&&!saving&&!glisse&&r.rev!==rev)){
       if(r.data){S=r.data}else if(!S){S=defaut();sale=true;planifier()}
-      rev=r.rev;rendre();
+      rev=r.rev;BASE=copie(S);rendre();
     }
     FMAP=r.famille||"";$("#copier-fam").style.display=FMAP?"":"none";
     setEtat(sale||saving?"Enregistrement…":"Synchronisé ✓");
@@ -175,10 +196,10 @@ function charger(first){
 function planifier(){sale=true;setEtat("Enregistrement…");clearTimeout(timer);timer=setTimeout(sauver,500)}
 function sauver(){
   if(!TOKEN||saving){if(saving)timer=setTimeout(sauver,400);return}
-  saving=true;sale=false;
-  api("PUT","/api/state",{data:S,base:rev}).then(function(r){rev=r.rev;if(r.data){S=r.data;rendre()}saving=false;setEtat(sale?"Enregistrement…":"Synchronisé ✓");if(sale)planifier()}).catch(function(e){
+  saving=true;sale=false;var envoye=copie(S);
+  api("PUT","/api/state",{data:S,base:rev}).then(function(r){rev=r.rev;BASE=envoye;saving=false;setEtat(sale?"Enregistrement…":"Synchronisé ✓");if(sale)planifier()}).catch(function(e){
     saving=false;
-    if(e&&e.status===409&&e.body&&e.body.data){S=e.body.data;rev=e.body.rev;sale=false;rendre();setEtat("Synchronisé ✓");toast("La liste a été modifiée ailleurs : elle vient d'être rechargée. Refais ta dernière modification si besoin.");return}
+    if(e&&e.status===409&&e.body&&e.body.data){S=fusion(BASE||e.body.data,S,e.body.data);BASE=copie(e.body.data);rev=e.body.rev;rendre();planifier();toast("Modifs de quelqu'un d'autre intégrées ✓");return}
     sale=true;setEtat("Échec de l'enregistrement, nouvel essai…");timer=setTimeout(sauver,4000)});
 }
 if(!FAM)document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible")charger(false)});
