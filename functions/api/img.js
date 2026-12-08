@@ -25,6 +25,11 @@ export async function onRequestGet({ request }) {
       if (ld) img = ld[1].replace(/\\\//g, "/");
     }
     if (img && !out.img && r.ok) { try { out.img = new URL(img, r.url).toString(); } catch {} }
+    let pr = metas["product:price:amount"] || metas["og:price:amount"] || metas["price"] || metas["twitter:data1"];
+    let cur = metas["product:price:currency"] || metas["og:price:currency"] || metas["pricecurrency"];
+    if (!pr) { const m = html.match(/"price"\s*:\s*"?(\d+(?:[.,]\d{1,2})?)"?/); if (m) pr = m[1]; const c = html.match(/"priceCurrency"\s*:\s*"([A-Z]{3})"/); if (c && !cur) cur = c[1]; }
+    const pn = pr ? parseFloat(String(pr).replace(/[^\d.,]/g, "").replace(",", ".")) : NaN;
+    if (r.ok && isFinite(pn) && pn > 0 && pn < 100000 && (!cur || cur.toUpperCase() === "EUR")) out.price = pn;
     const title = metas["og:title"] || (html.match(/<title[^>]*>([^<]{2,200})/i) || [])[1];
     const t = title ? decode(title).trim().slice(0, 120) : "";
     if (r.ok && t && !/just a moment|access denied|attention required|captcha|robot|forbidden|403|404|not found|are you human|cloudflare/i.test(t)) out.title = t;
