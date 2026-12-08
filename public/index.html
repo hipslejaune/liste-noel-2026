@@ -45,7 +45,7 @@ button{font:inherit;cursor:pointer;border-radius:10px;border:1px solid var(--lig
 button:hover{background:rgba(255,255,255,.16)}
 button.or{background:linear-gradient(180deg,#d9ab50,#b8832a);color:#2a1606;border-color:#e8c47a;font-weight:bold}
 input.prix{text-align:right}
-.px{display:flex;align-items:center;gap:4px}.px span{opacity:.7}
+.px{display:flex;align-items:center;gap:4px;min-width:0}.px span{opacity:.7}.px input{flex:1 1 auto;width:auto;min-width:64px}
 .total{text-align:right;color:var(--or);margin:4px 8px 0}
 button.m{width:44px;height:44px;padding:0;font-size:20px}
 button:disabled{opacity:.25;cursor:default}
@@ -59,6 +59,7 @@ button.x{padding:8px 0;width:44px;height:44px;font-size:18px;color:#ffb4b4}
   .entete{display:none}
   .ligne.fam{grid-template-columns:76px 1fr 1fr auto;grid-template-areas:"p n n x" "p d d d" "p r c o"}
   .ligne .px{grid-area:r}
+  .px span{display:none}
   .ligne.fam .coche{grid-area:c;justify-content:flex-start}
   .ligne.fam .ord{grid-area:o}
   .ligne.fam .photo{grid-area:p;width:76px;height:76px}
@@ -201,7 +202,7 @@ function coche(it){
 function nombre(v){var n=parseFloat(String(v||"").replace(/\s/g,"").replace(",","."));return isFinite(n)?n:0}
 function euros(n){return n.toLocaleString("fr-FR",{minimumFractionDigits:0,maximumFractionDigits:2})+" €"}
 function prix(it){
-  var inp=el("input",{type:"text",inputmode:"decimal",class:"prix",placeholder:"Prix","aria-label":"Prix en euros"});inp.value=it.price||"";
+  var inp=el("input",{type:"text",inputmode:"decimal",class:"prix",placeholder:"Prix €","aria-label":"Prix en euros"});inp.value=it.price||"";
   inp.addEventListener("change",function(){it.price=inp.value.trim();it.priceManual=!!it.price;planifier();rendre()});
   inp.addEventListener("keydown",function(e){if(e.key==="Enter")inp.blur()});
   return el("div",{class:"px"},[inp,el("span",{text:"€"})]);
