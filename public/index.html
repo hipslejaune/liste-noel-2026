@@ -232,7 +232,7 @@ function champDesc(item,placeholder,avecLien){
   });
   inp.addEventListener("keydown",function(e){if(e.key==="Enter")inp.blur()});
   if(avecLien){
-    var li=el("input",{type:"text",class:"lien",placeholder:"Lien du produit (visible par la famille)","aria-label":"Lien du produit"});li.value=item.link||"";
+    var li=el("input",{type:"text",class:"lien",placeholder:"Lien produit (optionnel)","aria-label":"Lien du produit"});li.value=item.link||"";
     li.addEventListener("change",function(){item.link=li.value.trim();planifier();if(item.link&&URLRE.test(item.link)){box.querySelectorAll("a.lk").forEach(function(a){a.remove()});}rendre()});
     li.addEventListener("keydown",function(e){if(e.key==="Enter")li.blur()});
     box.appendChild(li);
