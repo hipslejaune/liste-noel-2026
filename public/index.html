@@ -85,6 +85,14 @@ button.x{padding:8px 0;width:44px;height:44px;font-size:18px;color:#ffb4b4}
   .barre button{width:100%}
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+body.famille #fam,body.famille #enf,body.famille #copier,body.famille #copier-fam,body.famille #etat{display:none!important}
+.fk{margin-bottom:18px}.fk h3{margin:0 0 10px;font-weight:400;color:var(--or);font-size:22px}
+.fcard{display:grid;grid-template-columns:84px 1fr auto;gap:10px;align-items:center;padding:8px;border-radius:12px;background:rgba(255,255,255,.05);margin-bottom:8px}
+.fcard .t{overflow-wrap:anywhere}.fcard .t a{color:var(--or);display:block;font-size:13px}
+.fcard .pr{opacity:.85;font-size:14px}
+.fcard .act{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;align-items:center}
+.fcard input{padding:9px;border-radius:8px;border:1px solid var(--ligne);background:rgba(0,0,0,.4);color:#fff;font-size:16px;width:130px}
+@media(max-width:760px){.fcard{grid-template-columns:72px 1fr}.fcard .act{grid-column:1/-1;justify-content:stretch}.fcard .act input{flex:1}}
 </style>
 </head>
 <body>
@@ -95,8 +103,13 @@ button.x{padding:8px 0;width:44px;height:44px;font-size:18px;color:#ffb4b4}
   <p class="sous">Écrivez un cadeau ou collez un lien produit : l'image apparaît toute seule.</p>
   <div class="barre">
     <button id="copier" class="or">Copier le lien à partager avec Karen</button>
+    <button id="copier-fam" style="display:none">Copier le lien famille (jouets libres)</button>
     <span class="etat" id="etat">Chargement…</span>
   </div>
+  <section class="pan" id="vue-fam" style="display:none">
+    <div id="mes-res"></div>
+    <div id="fam-kids"></div>
+  </section>
 
   <section class="pan" id="fam">
     <h2>👨‍👩‍👧‍👦 La famille</h2>
@@ -121,10 +134,13 @@ function uid(){return Math.random().toString(36).slice(2,10)}
 function toast(t){var x=$("#toast");x.textContent=t;x.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(function(){x.classList.remove("on")},2200)}
 
 /* ---------- jeton (lien secret) ---------- */
-var TOKEN=(location.hash||"").replace("#","");
-if(TOKEN){try{localStorage.setItem("lnoel-token",TOKEN)}catch(e){}}
+var H=(location.hash||"").replace("#","");
+var FAM=/^f-/.test(H), FT=FAM?H.slice(2):"", FMAP="";
+var TOKEN=FAM?"":H;
+if(FAM){document.body.classList.add("famille")}
+else if(TOKEN){try{localStorage.setItem("lnoel-token",TOKEN)}catch(e){}}
 else{try{TOKEN=localStorage.getItem("lnoel-token")||""}catch(e){}}
-if(TOKEN&&!location.hash){try{history.replaceState(null,"","#"+TOKEN)}catch(e){}}
+if(!FAM&&TOKEN&&!location.hash){try{history.replaceState(null,"","#"+TOKEN)}catch(e){}}
 
 /* ---------- état ---------- */
 var S=null, rev=0, sale=false, saving=false, timer=null;
@@ -146,6 +162,7 @@ function charger(first){
       if(r.data){S=r.data}else if(!S){S=defaut();sale=true;planifier()}
       rev=r.rev;rendre();
     }
+    FMAP=r.famille||"";$("#copier-fam").style.display=FMAP?"":"none";
     setEtat(sale||saving?"Enregistrement…":"Synchronisé ✓");
   }).catch(function(){setEtat("Hors ligne ou lien invalide")});
 }
@@ -153,9 +170,9 @@ function planifier(){sale=true;setEtat("Enregistrement…");clearTimeout(timer);
 function sauver(){
   if(!TOKEN||saving){if(saving)timer=setTimeout(sauver,400);return}
   saving=true;sale=false;
-  api("PUT","/api/state",{data:S}).then(function(r){rev=r.rev;saving=false;setEtat(sale?"Enregistrement…":"Synchronisé ✓");if(sale)planifier()}).catch(function(){saving=false;sale=true;setEtat("Échec de l'enregistrement, nouvel essai…");timer=setTimeout(sauver,4000)});
+  api("PUT","/api/state",{data:S,base:rev}).then(function(r){rev=r.rev;if(r.data){S=r.data;rendre()}saving=false;setEtat(sale?"Enregistrement…":"Synchronisé ✓");if(sale)planifier()}).catch(function(){saving=false;sale=true;setEtat("Échec de l'enregistrement, nouvel essai…");timer=setTimeout(sauver,4000)});
 }
-setInterval(function(){if(document.visibilityState==="visible")charger(false)},7000);
+if(!FAM)setInterval(function(){if(document.visibilityState==="visible")charger(false)},7000);
 
 /* ---------- images ---------- */
 var URLRE=/^https?:\/\/\S+$/i;
@@ -288,7 +305,70 @@ $("#copier").addEventListener("click",function(){
   function ok(){toast("Lien copié : envoie-le à Karen")}
   if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(u).then(ok,function(){prompt("Copiez ce lien :",u)})}else{prompt("Copiez ce lien :",u)}
 });
-charger(true);
+/* ---------- vue famille (lien limité : jouets libres uniquement) ---------- */
+function lsGet(k,d){try{var v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}}
+function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+function fapi(method,body){
+  var cl=lsGet("lnoel-claims",[]).map(function(c){return c.tok}).join(",");
+  return fetch("/api/famille",{method:method,headers:{"x-key":FT,"x-claims":cl,"content-type":"application/json"},body:body?JSON.stringify(body):undefined}).then(function(r){return r.json().then(function(j){if(!r.ok){var e=new Error(r.status);e.code=r.status;throw e}return j})});
+}
+function carte(it,actions){
+  var t=el("div",{class:"t"},[el("div",{text:/^https?:\/\//i.test(it.desc)?"Idée cadeau":it.desc})]);
+  if(/^https?:\/\/\S+$/i.test((it.desc||"").trim()))t.appendChild(el("a",{href:it.desc.trim(),target:"_blank",rel:"noopener noreferrer",text:"Voir le produit ↗"}));
+  if(it.price)t.appendChild(el("div",{class:"pr",text:it.price+" €"}));
+  return el("div",{class:"fcard"},[vignette(it),t,actions]);
+}
+function fVue(r){
+  $("#vue-fam").style.display="";
+  var M=$("#mes-res");M.textContent="";
+  if(r.mine&&r.mine.length){
+    M.appendChild(el("h3",{text:"✅ Mes réservations",style:"margin:0 0 10px;font-weight:400;color:var(--or);font-size:22px"}));
+    r.mine.forEach(function(it){
+      var b=el("button",{text:"Annuler"});
+      b.addEventListener("click",function(){
+        fapi("POST",{action:"cancel",itemId:it.id,claimTok:it.tok}).then(function(){lsSet("lnoel-claims",lsGet("lnoel-claims",[]).filter(function(c){return c.tok!==it.tok}));toast("Réservation annulée");fCharger()}).catch(function(){toast("Annulation impossible")});
+      });
+      var c=carte(it,el("div",{class:"act"},[el("span",{class:"pr",text:"Pour "+it.kid}),b]));
+      M.appendChild(c);
+    });
+  }
+  var K=$("#fam-kids");K.textContent="";
+  var tot=0;
+  r.kids.forEach(function(k){
+    var bloc=el("div",{class:"fk"},[el("h3",{text:"🧸 "+k.name})]);
+    if(!k.items.length)bloc.appendChild(el("p",{class:"pr",text:"Rien de libre pour le moment."}));
+    k.items.forEach(function(it){
+      tot++;
+      var inp=el("input",{type:"text",placeholder:"Ton prénom","aria-label":"Ton prénom",maxlength:"40"});
+      try{inp.value=localStorage.getItem("lnoel-nom")||""}catch(e){}
+      var b=el("button",{class:"or",text:"Je m'en occupe"});
+      function go(){
+        var nom=inp.value.trim();if(nom.length<2){inp.focus();toast("Indique ton prénom");return}
+        try{localStorage.setItem("lnoel-nom",nom)}catch(e){}
+        b.disabled=true;
+        fapi("POST",{action:"claim",itemId:it.id,name:nom}).then(function(o){var l=lsGet("lnoel-claims",[]);l.push({id:it.id,tok:o.tok});lsSet("lnoel-claims",l);toast("Merci "+nom+" ! C'est noté 🎁");fCharger()}).catch(function(e){b.disabled=false;toast(e.code===409?"Oups, quelqu'un vient de le prendre":"Échec, réessaie");fCharger()});
+      }
+      b.addEventListener("click",go);inp.addEventListener("keydown",function(e){if(e.key==="Enter")go()});
+      bloc.appendChild(carte(it,el("div",{class:"act"},[inp,b])));
+    });
+    K.appendChild(bloc);
+  });
+}
+var fBusy=false;
+function fCharger(){
+  if(fBusy)return;fBusy=true;
+  fapi("GET").then(fVue).catch(function(){$("#vue-fam").style.display="";$("#fam-kids").textContent="Lien invalide ou hors ligne."}).then(function(){fBusy=false});
+}
+if(FAM){
+  $("h1").textContent="🎁 Cadeaux pour les enfants";
+  $(".sous").textContent="Choisis un jouet et clique « Je m'en occupe » : il disparaît des listes des autres.";
+  fCharger();setInterval(function(){if(document.visibilityState==="visible"&&!document.activeElement.matches("input"))fCharger()},10000);
+}else charger(true);
+$("#copier-fam").addEventListener("click",function(){
+  var u=location.origin+"/#f-"+FMAP;
+  function ok(){toast("Lien famille copié")}
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(u).then(ok,function(){prompt("Copiez ce lien :",u)})}else{prompt("Copiez ce lien :",u)}
+});
 
 /* ---------- neige (même principe que le calendrier : les flocons fuient le doigt / la souris) ---------- */
 (function(){
