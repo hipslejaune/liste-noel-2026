@@ -24,9 +24,11 @@ export async function onRequestGet({ request }) {
       const ld = html.match(/"image"\s*:\s*(?:\[\s*)?"([^"]+)"/);
       if (ld) img = ld[1].replace(/\\\//g, "/");
     }
-    if (img && !out.img) { try { out.img = new URL(img, r.url).toString(); } catch {} }
+    if (img && !out.img && r.ok) { try { out.img = new URL(img, r.url).toString(); } catch {} }
     const title = metas["og:title"] || (html.match(/<title[^>]*>([^<]{2,200})/i) || [])[1];
-    if (title) out.title = decode(title).trim().slice(0, 120);
+    const t = title ? decode(title).trim().slice(0, 120) : "";
+    if (r.ok && t && !/just a moment|access denied|attention required|captcha|robot|forbidden|403|404|not found|are you human|cloudflare/i.test(t)) out.title = t;
+
   } catch {}
   return J(out);
 }
