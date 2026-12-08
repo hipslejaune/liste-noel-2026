@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#1a0f0a">
+<title>Liste de Noël 2026</title>
+<style>
+:root{--or:#e8c47a;--ivoire:#fbf3e4;--bord:#8c1c2e;--panneau:rgba(22,12,8,.66);--ligne:rgba(232,196,122,.22)}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font:16px/1.4 Georgia,"Times New Roman",serif;color:var(--ivoire);min-height:100vh;background:#1a0f0a url(fond-pc.jpg) center/cover fixed no-repeat}
+@media (max-width:760px),(orientation:portrait){body{background-image:url(fond-mobile.jpg);background-position:center top}}
+body::before{content:"";position:fixed;inset:0;background:linear-gradient(180deg,rgba(10,6,4,.25),rgba(10,6,4,.55));z-index:0}
+#neige{position:fixed;inset:0;width:100%;height:100%;z-index:10;pointer-events:none}
+main{position:relative;z-index:2;max-width:1060px;margin:0 auto;padding:max(18px,env(safe-area-inset-top)) 14px 90px}
+h1{margin:10px 0 2px;text-align:center;font-weight:400;font-size:clamp(28px,6vw,46px);color:var(--or);text-shadow:0 2px 14px #000}
+.sous{text-align:center;margin:0 0 16px;opacity:.85}
+.barre{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:16px;align-items:center}
+.etat{font-size:13px;opacity:.8}
+section.pan{background:var(--panneau);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);border:1px solid var(--ligne);border-radius:16px;padding:14px;margin-bottom:18px;box-shadow:0 8px 30px rgba(0,0,0,.45)}
+section.pan>h2,.enfant h3{margin:0 0 10px;font-weight:400;color:var(--or);font-size:22px;display:flex;align-items:center;gap:8px}
+.enfant{margin-top:16px;padding-top:12px;border-top:1px solid var(--ligne)}
+.enfant:first-of-type{border-top:0;margin-top:0;padding-top:0}
+.ligne{display:grid;gap:10px;align-items:center;padding:8px;border-radius:12px;background:rgba(255,255,255,.05);margin-bottom:8px}
+.ligne.fam{grid-template-columns:84px 190px 1fr 44px}
+.ligne.kid{grid-template-columns:84px 1fr 200px 90px 44px}
+.entete{display:grid;gap:10px;padding:0 8px 6px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--or);opacity:.8}
+.entete.fam{grid-template-columns:84px 190px 1fr 44px}
+.entete.kid{grid-template-columns:84px 1fr 200px 90px 44px}
+.photo{width:84px;height:84px;border-radius:10px;background:rgba(255,255,255,.08) center/cover no-repeat;display:grid;place-items:center;font-size:30px;overflow:hidden;position:relative}
+.photo img{width:100%;height:100%;object-fit:cover;display:block}
+.photo.charge::after{content:"";position:absolute;inset:0;background:rgba(0,0,0,.45) ;animation:p 1s infinite alternate}
+@keyframes p{to{opacity:.3}}
+input[type=text],select{width:100%;font:inherit;color:var(--ivoire);background:rgba(0,0,0,.35);border:1px solid var(--ligne);border-radius:9px;padding:10px;min-width:0}
+input[type=text]:focus,select:focus{outline:2px solid var(--or);outline-offset:0}
+select option{color:#222}
+input::placeholder{color:rgba(251,243,228,.5)}
+.desc{display:flex;flex-direction:column;gap:4px;min-width:0}
+.desc a{font-size:12px;color:var(--or);text-decoration:none}
+.coche{display:flex;align-items:center;justify-content:center;gap:6px;font-size:13px}
+.coche input{width:22px;height:22px;accent-color:#c8962c}
+button{font:inherit;cursor:pointer;border-radius:10px;border:1px solid var(--ligne);background:rgba(255,255,255,.08);color:var(--ivoire);padding:9px 14px}
+button:hover{background:rgba(255,255,255,.16)}
+button.or{background:linear-gradient(180deg,#d9ab50,#b8832a);color:#2a1606;border-color:#e8c47a;font-weight:bold}
+button.x{padding:8px 0;width:44px;height:44px;font-size:18px;color:#ffb4b4}
+.ajout{margin-top:6px}
+.vide{opacity:.7;text-align:center;padding:10px}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#2a1606;border:1px solid var(--or);padding:10px 16px;border-radius:10px;z-index:20;opacity:0;transition:opacity .25s;pointer-events:none}
+.toast.on{opacity:1}
+@media (max-width:760px){
+  .entete{display:none}
+  .ligne.fam{grid-template-columns:76px 1fr 44px;grid-template-areas:"p n x" "p d d"}
+  .ligne.fam .photo{grid-area:p;width:76px;height:76px}
+  .ligne.fam .nom{grid-area:n}
+  .ligne.fam .desc{grid-area:d}
+  .ligne.fam .x{grid-area:x}
+  .ligne.kid{grid-template-columns:76px 1fr 44px;grid-template-areas:"p d x" "p a a" "p c c"}
+  .ligne.kid .photo{grid-area:p;width:76px;height:76px}
+  .ligne.kid .desc{grid-area:d}
+  .ligne.kid .ach{grid-area:a}
+  .ligne.kid .coche{grid-area:c;justify-content:flex-start}
+  .ligne.kid .x{grid-area:x}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="neige" aria-hidden="true"></canvas>
+<main>
+  <h1>🎄 Liste de Noël 2026</h1>
+  <p class="sous">Écrivez un cadeau ou collez un lien produit : l'image apparaît toute seule.</p>
+  <div class="barre">
+    <button id="copier" class="or">Copier le lien à partager avec Karen</button>
+    <span class="etat" id="etat">Chargement…</span>
+  </div>
+
+  <section class="pan" id="fam">
+    <h2>👨‍👩‍👧‍👦 La famille</h2>
+    <div class="entete fam"><span>Image</span><span>Personne</span><span>Cadeau / lien</span><span></span></div>
+    <div id="fam-lignes"></div>
+    <button class="ajout" id="fam-add">+ Ajouter une personne</button>
+  </section>
+
+  <section class="pan" id="enf">
+    <h2>🧸 Les enfants</h2>
+    <div id="enf-blocs"></div>
+  </section>
+</main>
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+"use strict";
+var $=function(s){return document.querySelector(s)};
+function el(tag,attrs,kids){var e=document.createElement(tag);for(var k in (attrs||{})){if(k==="class")e.className=attrs[k];else if(k==="text")e.textContent=attrs[k];else e.setAttribute(k,attrs[k])}(kids||[]).forEach(function(c){e.appendChild(c)});return e}
+function uid(){return Math.random().toString(36).slice(2,10)}
+function toast(t){var x=$("#toast");x.textContent=t;x.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(function(){x.classList.remove("on")},2200)}
+
+/* ---------- jeton (lien secret) ---------- */
+var TOKEN=(location.hash||"").replace("#","");
+if(TOKEN){try{localStorage.setItem("lnoel-token",TOKEN)}catch(e){}}
+else{try{TOKEN=localStorage.getItem("lnoel-token")||""}catch(e){}}
+if(TOKEN&&!location.hash){try{history.replaceState(null,"","#"+TOKEN)}catch(e){}}
+
+/* ---------- état ---------- */
+var S=null, rev=0, sale=false, saving=false, timer=null;
+function defaut(){
+  function m(n){return {id:uid(),name:n,desc:"",img:"",imgFor:""}}
+  return {
+    members:[m("Christophe"),m("Karen"),m("Kaliana"),m("Kaël"),m("Kiara"),m("Papa"),m("Claire")],
+    kids:[{id:"kaliana",name:"Kaliana",items:[]},{id:"kael",name:"Kaël",items:[]},{id:"kiara",name:"Kiara",items:[]}]
+  };
+}
+function api(method,path,body){
+  return fetch(path,{method:method,headers:{"x-key":TOKEN,"content-type":"application/json"},body:body?JSON.stringify(body):undefined}).then(function(r){if(!r.ok)throw new Error(r.status);return r.json()});
+}
+function setEtat(t){$("#etat").textContent=t}
+function charger(first){
+  if(!TOKEN){setEtat("Lien incomplet : ouvrez le lien complet reçu (avec le # à la fin).");return Promise.resolve()}
+  return api("GET","/api/state").then(function(r){
+    if(first||(!sale&&!saving&&r.rev!==rev)){
+      if(r.data){S=r.data}else if(!S){S=defaut();sale=true;planifier()}
+      rev=r.rev;rendre();
+    }
+    setEtat(sale||saving?"Enregistrement…":"Synchronisé ✓");
+  }).catch(function(){setEtat("Hors ligne ou lien invalide")});
+}
+function planifier(){sale=true;setEtat("Enregistrement…");clearTimeout(timer);timer=setTimeout(sauver,500)}
+function sauver(){
+  if(!TOKEN||saving){if(saving)timer=setTimeout(sauver,400);return}
+  saving=true;sale=false;
+  api("PUT","/api/state",{data:S}).then(function(r){rev=r.rev;saving=false;setEtat(sale?"Enregistrement…":"Synchronisé ✓");if(sale)planifier()}).catch(function(){saving=false;sale=true;setEtat("Échec de l'enregistrement, nouvel essai…");timer=setTimeout(sauver,4000)});
+}
+setInterval(function(){if(document.visibilityState==="visible")charger(false)},7000);
+
+/* ---------- images ---------- */
+var URLRE=/^https?:\/\/\S+$/i;
+function bing(q){return "https://tse1.mm.bing.net/th?q="+encodeURIComponent(q)+"&w=360&h=360&c=7&rs=1&p=0"}
+function motsDeLien(u){try{var x=new URL(u);var s=decodeURIComponent(x.pathname).replace(/[-_\/.+]+/g," ").replace(/\b[A-Z0-9]{8,}\b/g," ").replace(/\s+/g," ").trim();return (s||x.hostname.replace(/^www\./,"")).slice(0,90)}catch(e){return u}}
+function resoudre(item){
+  var d=(item.desc||"").trim();
+  if(!d){item.img="";item.imgFor="";return Promise.resolve()}
+  if(item.imgFor===d&&item.img)return Promise.resolve();
+  item.imgFor=d;
+  if(URLRE.test(d)){
+    return fetch("/api/img?url="+encodeURIComponent(d)).then(function(r){return r.json()}).catch(function(){return {}}).then(function(o){
+      if(item.imgFor!==d)return;
+      item.img=o.img||bing(o.title&&o.title.length>3?o.title:motsDeLien(d));
+    });
+  }
+  item.img=bing(d);return Promise.resolve();
+}
+function vignette(item,charge){
+  var p=el("div",{class:"photo"+(charge?" charge":"")});
+  if(!item.img){p.textContent="🎁";return p}
+  var im=new Image();im.referrerPolicy="no-referrer";im.alt="";im.loading="lazy";
+  im.onerror=function(){
+    if(!im.dataset.fb&&item.desc){im.dataset.fb="1";im.src=bing(URLRE.test(item.desc)?motsDeLien(item.desc):item.desc)}
+    else{p.textContent="🎁"}
+  };
+  im.src=item.img;p.appendChild(im);return p;
+}
+
+/* ---------- rendu ---------- */
+function champDesc(item,placeholder){
+  var inp=el("input",{type:"text",placeholder:placeholder,"aria-label":"Description ou lien"});inp.value=item.desc||"";
+  var box=el("div",{class:"desc"},[inp]);
+  if(URLRE.test((item.desc||"").trim()))box.appendChild(el("a",{href:item.desc.trim(),target:"_blank",rel:"noopener noreferrer",text:"Ouvrir le lien ↗"}));
+  inp.addEventListener("change",function(){
+    item.desc=inp.value;planifier();
+    resoudre(item).then(function(){planifier();rendre()});
+    rendre(true,item);
+  });
+  inp.addEventListener("keydown",function(e){if(e.key==="Enter")inp.blur()});
+  return box;
+}
+var chargeId=null;
+function rendre(enCours,item){
+  if(enCours&&item)chargeId=item.id;else chargeId=null;
+  var a=document.activeElement,garde=a&&a.tagName==="INPUT"&&a.type==="text"&&a.dataset.k?a.dataset.k:null,pos=garde?a.selectionStart:0;
+  /* famille */
+  var F=$("#fam-lignes");F.textContent="";
+  S.members.forEach(function(m){
+    var nom=el("input",{type:"text",placeholder:"Prénom","aria-label":"Prénom"});nom.value=m.name;nom.addEventListener("change",function(){m.name=nom.value.trim()||"?";planifier();rendre()});
+    var row=el("div",{class:"ligne fam"},[vignette(m,chargeId===m.id),el("div",{class:"nom"},[nom]),champDesc(m,"Cadeau souhaité ou lien (https://…)"),
+      (function(){var b=el("button",{class:"x",title:"Supprimer","aria-label":"Supprimer "+m.name,text:"🗑"});b.addEventListener("click",function(){if(!confirm("Supprimer "+m.name+" de la liste ?"))return;S.members=S.members.filter(function(x){return x!==m});S.kids.forEach(function(k){k.items.forEach(function(i){if(i.buyer===m.id)i.buyer=""})});planifier();rendre()});return b})()]);
+    F.appendChild(row);
+  });
+  if(!S.members.length)F.appendChild(el("div",{class:"vide",text:"Personne pour l'instant."}));
+  /* enfants */
+  var E=$("#enf-blocs");E.textContent="";
+  S.kids.forEach(function(k){
+    var bloc=el("div",{class:"enfant"},[el("h3",{text:"🎁 "+k.name})]);
+    bloc.appendChild(el("div",{class:"entete kid"},[el("span",{text:"Image"}),el("span",{text:"Idée cadeau / lien"}),el("span",{text:"Qui l'achète"}),el("span",{text:"Acheté"}),el("span")]));
+    k.items.forEach(function(it){
+      var sel=el("select",{"aria-label":"Responsable de l'achat"});
+      sel.appendChild(el("option",{value:"",text:"— à attribuer —"}));
+      S.members.forEach(function(m){var o=el("option",{value:m.id,text:m.name});if(it.buyer===m.id)o.selected=true;sel.appendChild(o)});
+      sel.addEventListener("change",function(){it.buyer=sel.value;planifier()});
+      var cb=el("input",{type:"checkbox","aria-label":"Acheté"});cb.checked=!!it.bought;cb.addEventListener("change",function(){it.bought=cb.checked;planifier()});
+      var del=el("button",{class:"x",title:"Supprimer","aria-label":"Supprimer cette idée",text:"🗑"});
+      del.addEventListener("click",function(){k.items=k.items.filter(function(x){return x!==it});planifier();rendre()});
+      bloc.appendChild(el("div",{class:"ligne kid"},[vignette(it,chargeId===it.id),champDesc(it,"Idée de cadeau ou lien (https://…)"),el("div",{class:"ach"},[sel]),el("label",{class:"coche"},[cb,el("span",{text:"Acheté"})]),del]));
+    });
+    if(!k.items.length)bloc.appendChild(el("div",{class:"vide",text:"Aucune idée pour l'instant."}));
+    var add=el("button",{class:"ajout",text:"+ Ajouter une idée pour "+k.name});
+    add.addEventListener("click",function(){k.items.push({id:uid(),desc:"",img:"",imgFor:"",buyer:"",bought:false});planifier();rendre();var ins=document.querySelectorAll("#enf-blocs .enfant")[S.kids.indexOf(k)].querySelectorAll(".ligne.kid input[type=text]");if(ins.length)ins[ins.length-1].focus()});
+    bloc.appendChild(add);E.appendChild(bloc);
+  });
+}
+$("#fam-add").addEventListener("click",function(){S.members.push({id:uid(),name:"",desc:"",img:"",imgFor:""});planifier();rendre();var n=$("#fam-lignes").querySelectorAll(".nom input");if(n.length)n[n.length-1].focus()});
+$("#copier").addEventListener("click",function(){
+  var u=location.origin+"/#"+TOKEN;
+  function ok(){toast("Lien copié : envoie-le à Karen")}
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(u).then(ok,function(){prompt("Copiez ce lien :",u)})}else{prompt("Copiez ce lien :",u)}
+});
+charger(true);
+
+/* ---------- neige (même principe que le calendrier : les flocons fuient le doigt / la souris) ---------- */
+(function(){
+  var canvas=$("#neige"),ctx=canvas.getContext("2d");
+  var reduit=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var W=0,H=0,dpr=1,flocons=[],sprites=[],RAYON=200;
+  var ptr={x:-9999,y:-9999,actif:false,vx:0,vy:0,t:0};
+  function fabriqueSprites(){sprites=[];for(var i=0;i<6;i++){var r=1.2+i*.85,t=Math.ceil(r*2*2.4*dpr),c=document.createElement("canvas");c.width=c.height=t;var g=c.getContext("2d"),m=t/2,gr=g.createRadialGradient(m,m,0,m,m,m);gr.addColorStop(0,"rgba(255,255,255,1)");gr.addColorStop(.35,"rgba(255,255,255,.85)");gr.addColorStop(1,"rgba(255,255,255,0)");g.fillStyle=gr;g.fillRect(0,0,t,t);sprites.push({c:c,d:t/dpr})}}
+  function nouveau(init){var cl=Math.random(),s=Math.min(5,Math.floor(cl*cl*6)),r=1.2+s*.85;return{x:Math.random()*W,y:init?Math.random()*H:-10-Math.random()*40,s:s,vy:(22+r*13)*(reduit?.5:1)*(.8+Math.random()*.4),amp:8+Math.random()*22,freq:.4+Math.random()*.9,ph:Math.random()*6.283,alpha:.55+Math.random()*.45,ox:0,oy:0}}
+  function taille(){dpr=Math.min(window.devicePixelRatio||1,2);W=window.innerWidth;H=window.innerHeight;canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);fabriqueSprites();var n=Math.round(Math.max(220,Math.min(750,W*H/2600)));if(reduit)n=Math.round(n/3);while(flocons.length<n)flocons.push(nouveau(true));flocons.length=n}
+  function pointeur(e){var t=e.timeStamp||performance.now();if(ptr.actif&&ptr.t&&t>ptr.t){var d=Math.max(8,t-ptr.t)/1000;ptr.vx=ptr.vx*.5+((e.clientX-ptr.x)/d)*.5;ptr.vy=ptr.vy*.5+((e.clientY-ptr.y)/d)*.5}ptr.t=t;ptr.x=e.clientX;ptr.y=e.clientY;ptr.actif=true}
+  window.addEventListener("pointermove",pointeur,{passive:true});window.addEventListener("pointerdown",pointeur,{passive:true});
+  function fin(){ptr.actif=false;ptr.x=ptr.y=-9999;ptr.vx=ptr.vy=0;ptr.t=0}
+  window.addEventListener("pointerup",function(e){if(e.pointerType!=="mouse")fin()},{passive:true});
+  window.addEventListener("pointercancel",fin,{passive:true});document.addEventListener("mouseleave",fin);window.addEventListener("blur",fin);
+  var t0=performance.now(),dernier=t0;
+  function image(now){
+    var dt=Math.min(.05,(now-dernier)/1000);dernier=now;var t=(now-t0)/1000;ctx.clearRect(0,0,W,H);
+    var amort=Math.exp(-1.5*dt),vd=Math.exp(-6*dt);ptr.vx*=vd;ptr.vy*=vd;
+    var vmax=1400,vxp=Math.max(-vmax,Math.min(vmax,ptr.vx)),vyp=Math.max(-vmax,Math.min(vmax,ptr.vy));
+    for(var i=0;i<flocons.length;i++){
+      var f=flocons[i];
+      if(ptr.actif){var ex=f.x-ptr.x,ey=f.y-ptr.y;if(ex<RAYON&&ex>-RAYON&&ey<RAYON&&ey>-RAYON){var d2=ex*ex+ey*ey;if(d2<RAYON*RAYON){var d=Math.sqrt(d2)||.001,k=1-d/RAYON,force=k*k*6500*dt;f.ox+=(ex/d)*force+vxp*k*7*dt;f.oy+=(ey/d)*force+vyp*k*7*dt}}}
+      f.ox*=amort;f.oy*=amort;f.x+=f.ox*dt;f.y+=(f.vy+f.oy)*dt;
+      var x=f.x+Math.sin(t*f.freq+f.ph)*f.amp;
+      if(f.y>H+12||x<-60||x>W+60){flocons[i]=nouveau(false);continue}
+      var sp=sprites[f.s];ctx.globalAlpha=f.alpha;ctx.drawImage(sp.c,x-sp.d/2,f.y-sp.d/2,sp.d,sp.d);
+    }
+    ctx.globalAlpha=1;requestAnimationFrame(image);
+  }
+  window.addEventListener("resize",taille);taille();requestAnimationFrame(function(n){dernier=n;image(n)});
+})();
+})();
+</script>
+</body>
+</html>
