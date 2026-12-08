@@ -10,9 +10,11 @@
 :root{--or:#e8c47a;--ivoire:#fbf3e4;--bord:#8c1c2e;--panneau:rgba(22,12,8,.66);--ligne:rgba(232,196,122,.22)}
 *{box-sizing:border-box}
 html,body{margin:0}
-body{font:16px/1.4 Georgia,"Times New Roman",serif;color:var(--ivoire);min-height:100vh;background:#1a0f0a url(fond-pc.jpg) center/cover fixed no-repeat}
-@media (max-width:760px),(orientation:portrait){body{background-image:url(fond-mobile.jpg);background-position:center top}}
-body::before{content:"";position:fixed;inset:0;background:linear-gradient(180deg,rgba(10,6,4,.25),rgba(10,6,4,.55));z-index:0}
+html{-webkit-text-size-adjust:100%}
+body{font:16px/1.4 Georgia,"Times New Roman",serif;color:var(--ivoire);min-height:100vh;background:#1a0f0a;overflow-x:hidden}
+#fond{position:fixed;inset:0;z-index:0;background:#1a0f0a url(fond-pc.jpg) center/cover no-repeat}
+@media (max-width:760px),(orientation:portrait){#fond{background-image:url(fond-mobile.jpg);background-position:center top}}
+#fond::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,6,4,.25),rgba(10,6,4,.55))}
 #neige{position:fixed;inset:0;width:100%;height:100%;z-index:10;pointer-events:none}
 main{position:relative;z-index:2;max-width:1060px;margin:0 auto;padding:max(18px,env(safe-area-inset-top)) 14px 90px}
 h1{margin:10px 0 2px;text-align:center;font-weight:400;font-size:clamp(28px,6vw,46px);color:var(--or);text-shadow:0 2px 14px #000}
@@ -49,6 +51,8 @@ input.prix{text-align:right}
 .total{text-align:right;color:var(--or);margin:4px 8px 0}
 button.m{width:44px;height:44px;padding:0;font-size:20px}
 button:disabled{opacity:.25;cursor:default}
+.bas{display:contents}
+.ligne>*{min-width:0}
 .ord{display:flex;gap:4px;align-items:center}
 .poignee{width:36px;height:44px;display:grid;place-items:center;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;font-size:22px;opacity:.85;border-radius:8px}
 .poignee:hover{background:rgba(255,255,255,.1)}
@@ -59,28 +63,32 @@ button.x{padding:8px 0;width:44px;height:44px;font-size:18px;color:#ffb4b4}
 .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#2a1606;border:1px solid var(--or);padding:10px 16px;border-radius:10px;z-index:20;opacity:0;transition:opacity .25s;pointer-events:none}
 .toast.on{opacity:1}
 @media (max-width:760px){
+  main{padding-left:10px;padding-right:10px}
+  section.pan{padding:10px;border-radius:14px}
   .entete{display:none}
-  .ligne.fam{grid-template-columns:76px 1fr 1fr auto;grid-template-areas:"p n n x" "p d d d" "p r c o"}
-  .ligne .px{grid-area:r}
-  .px span{display:none}
-  .ligne.fam .coche{grid-area:c;justify-content:flex-start}
-  .ligne.fam .ord{grid-area:o}
-  .ligne.fam .photo{grid-area:p;width:76px;height:76px}
+  .ligne{padding:8px;gap:8px}
+  .photo,.ligne .photo{width:64px;height:64px;font-size:26px}
+  .ligne.fam{grid-template-columns:64px minmax(0,1fr) 44px;grid-template-areas:"p n x" "p d d" "b b b"}
+  .ligne.kid{grid-template-columns:64px minmax(0,1fr) 44px;grid-template-areas:"p d x" "a a a" "b b b"}
+  .ligne .photo{grid-area:p}
   .ligne.fam .nom{grid-area:n}
-  .ligne.fam .desc{grid-area:d}
-  .ligne.fam .x{grid-area:x}
-  .ligne.kid{grid-template-columns:76px 1fr 1fr auto;grid-template-areas:"p d d x" "p a a a" "p r c o"}
-  .ligne.kid .ord{grid-area:o}
-  .ligne.kid .photo{grid-area:p;width:76px;height:76px}
-  .ligne.kid .desc{grid-area:d}
-  .ligne.kid .ach{grid-area:a}
-  .ligne.kid .coche{grid-area:c;justify-content:flex-start}
-  .ligne.kid .x{grid-area:x}
+  .ligne .desc{grid-area:d}
+  .ligne .ach{grid-area:a}
+  .ligne .x{grid-area:x}
+  .ligne .bas{grid-area:b;display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+  .bas .px{flex:1 1 84px;max-width:120px}
+  .px span{display:none}
+  .bas .coche{flex:0 0 auto;white-space:nowrap}
+  .bas .ord{flex:0 0 auto}
+  .poignee{width:32px}
+  button.m{width:40px;height:44px}
+  .barre button{width:100%}
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
+<div id="fond" aria-hidden="true"></div>
 <canvas id="neige" aria-hidden="true"></canvas>
 <main>
   <h1>🎄 Liste de Noël 2026</h1>
@@ -247,7 +255,7 @@ function rendre(enCours,item){
   var F=$("#fam-lignes");F.textContent="";
   S.members.forEach(function(m){
     var nom=el("input",{type:"text",placeholder:"Prénom","aria-label":"Prénom"});nom.value=m.name;nom.addEventListener("change",function(){m.name=nom.value.trim()||"?";planifier();rendre()});
-    var row=el("div",{class:"ligne fam","data-id":m.id},[vignette(m,chargeId===m.id),el("div",{class:"nom"},[nom]),champDesc(m,"Cadeau souhaité ou lien (https://…)"),prix(m),coche(m),ordre(S.members,m),
+    var row=el("div",{class:"ligne fam","data-id":m.id},[vignette(m,chargeId===m.id),el("div",{class:"nom"},[nom]),champDesc(m,"Cadeau souhaité ou lien (https://…)"),el("div",{class:"bas"},[prix(m),coche(m),ordre(S.members,m)]),
       (function(){var b=el("button",{class:"x",title:"Supprimer","aria-label":"Supprimer "+m.name,text:"🗑"});b.addEventListener("click",function(){if(!confirm("Supprimer "+m.name+" de la liste ?"))return;S.members=S.members.filter(function(x){return x!==m});S.kids.forEach(function(k){k.items.forEach(function(i){if(i.buyer===m.id)i.buyer=""})});planifier();rendre()});return b})()]);
     F.appendChild(row);
   });
@@ -265,7 +273,7 @@ function rendre(enCours,item){
       sel.addEventListener("change",function(){it.buyer=sel.value;planifier()});
       var del=el("button",{class:"x",title:"Supprimer","aria-label":"Supprimer cette idée",text:"🗑"});
       del.addEventListener("click",function(){k.items=k.items.filter(function(x){return x!==it});planifier();rendre()});
-      bloc.appendChild(el("div",{class:"ligne kid","data-id":it.id},[vignette(it,chargeId===it.id),champDesc(it,"Idée de cadeau ou lien (https://…)"),el("div",{class:"ach"},[sel]),prix(it),coche(it),ordre(k.items,it),del]));
+      bloc.appendChild(el("div",{class:"ligne kid","data-id":it.id},[vignette(it,chargeId===it.id),champDesc(it,"Idée de cadeau ou lien (https://…)"),el("div",{class:"ach"},[sel]),el("div",{class:"bas"},[prix(it),coche(it),ordre(k.items,it)]),del]));
     });
     if(!k.items.length)bloc.appendChild(el("div",{class:"vide",text:"Aucune idée pour l'instant."}));
     if(k.items.length)bloc.appendChild(total(k.items));
