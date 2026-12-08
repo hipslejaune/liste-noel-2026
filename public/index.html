@@ -221,7 +221,7 @@ function ongletsMaj(host,blocs,list,key){
   blocs.forEach(function(b){b.classList.toggle("off",b.getAttribute("data-k")!==cur)});
 }
 /* ---------- rendu ---------- */
-function champDesc(item,placeholder){
+function champDesc(item,placeholder,avecLien){
   var inp=el("input",{type:"text",placeholder:placeholder,"aria-label":"Description ou lien"});inp.value=item.desc||"";
   var box=el("div",{class:"desc"},[inp]);
   if(URLRE.test((item.desc||"").trim()))box.appendChild(el("a",{href:item.desc.trim(),target:"_blank",rel:"noopener noreferrer",text:"Ouvrir le lien ↗"}));
@@ -231,6 +231,13 @@ function champDesc(item,placeholder){
     rendre(true,item);
   });
   inp.addEventListener("keydown",function(e){if(e.key==="Enter")inp.blur()});
+  if(avecLien){
+    var li=el("input",{type:"text",class:"lien",placeholder:"Lien du produit (visible par la famille)","aria-label":"Lien du produit"});li.value=item.link||"";
+    li.addEventListener("change",function(){item.link=li.value.trim();planifier();if(item.link&&URLRE.test(item.link)){box.querySelectorAll("a.lk").forEach(function(a){a.remove()});}rendre()});
+    li.addEventListener("keydown",function(e){if(e.key==="Enter")li.blur()});
+    box.appendChild(li);
+    if(item.link&&URLRE.test(item.link))box.appendChild(el("a",{class:"lk",href:item.link,target:"_blank",rel:"noopener noreferrer",text:"Ouvrir le lien produit ↗"}));
+  }
   return box;
 }
 var glisse=false;
@@ -307,12 +314,12 @@ function rendre(enCours,item){
       sel.addEventListener("change",function(){it.buyer=sel.value;planifier()});
       var del=el("button",{class:"x",title:"Supprimer","aria-label":"Supprimer cette idée",text:"🗑"});
       del.addEventListener("click",function(){k.items=k.items.filter(function(x){return x!==it});planifier();rendre()});
-      bloc.appendChild(el("div",{class:"ligne kid","data-id":it.id},[vignette(it,chargeId===it.id),champDesc(it,"Idée de cadeau ou lien (https://…)"),el("div",{class:"ach"},[sel]),el("div",{class:"bas"},[prix(it),coche(it),ordre(k.items,it)]),del]));
+      bloc.appendChild(el("div",{class:"ligne kid","data-id":it.id},[vignette(it,chargeId===it.id),champDesc(it,"Idée de cadeau ou lien (https://…)",true),el("div",{class:"ach"},[sel]),el("div",{class:"bas"},[prix(it),coche(it),ordre(k.items,it)]),del]));
     });
     if(!k.items.length)bloc.appendChild(el("div",{class:"vide",text:"Aucune idée pour l'instant."}));
     if(k.items.length)bloc.appendChild(total(k.items));
     var add=el("button",{class:"ajout",text:"+ Ajouter une idée pour "+k.name});
-    add.addEventListener("click",function(){k.items.push({id:uid(),desc:"",img:"",imgFor:"",buyer:"",bought:false});planifier();rendre();var ins=document.querySelectorAll("#enf-blocs .enfant")[S.kids.indexOf(k)].querySelectorAll(".ligne.kid input[type=text]");if(ins.length)ins[ins.length-1].focus()});
+    add.addEventListener("click",function(){k.items.push({id:uid(),desc:"",img:"",imgFor:"",buyer:"",bought:false});planifier();rendre();var ins=document.querySelectorAll("#enf-blocs .enfant")[S.kids.indexOf(k)].querySelectorAll(".ligne.kid .desc input:first-child");if(ins.length)ins[ins.length-1].focus()});
     bloc.appendChild(add);E.appendChild(bloc);
   });
   ongletsMaj($("#onglets-enf"),[].slice.call(E.children),S.kids.map(function(k){return {id:k.id,label:k.name+" ("+k.items.length+")"}}),"lnoel-onglet");
@@ -332,7 +339,8 @@ function fapi(method,body){
 }
 function carte(it,actions){
   var t=el("div",{class:"t"},[el("div",{text:/^https?:\/\//i.test(it.desc)?"Idée cadeau":it.desc})]);
-  if(/^https?:\/\/\S+$/i.test((it.desc||"").trim()))t.appendChild(el("a",{href:it.desc.trim(),target:"_blank",rel:"noopener noreferrer",text:"Voir le produit ↗"}));
+  var lk=/^https?:\/\/\S+$/i.test((it.link||"").trim())?it.link.trim():(/^https?:\/\/\S+$/i.test((it.desc||"").trim())?it.desc.trim():"");
+  if(lk)t.appendChild(el("a",{href:lk,target:"_blank",rel:"noopener noreferrer",text:"Voir le produit ↗"}));
   if(/\d/.test(it.price||""))t.appendChild(el("div",{class:"pr",text:it.price+" €"}));
   return el("div",{class:"fcard"},[vignette(it),t,actions]);
 }

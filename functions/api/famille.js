@@ -1,7 +1,7 @@
 // Lien « Famille » : voit seulement les jouets des enfants sans acheteur, et peut en réserver un (prénom) ou annuler sa réservation.
 const J = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { "content-type": "application/json", "cache-control": "no-store" } });
 const rnd = () => Array.from(crypto.getRandomValues(new Uint8Array(12))).map((b) => b.toString(16).padStart(2, "0")).join("");
-const pub = (it) => ({ id: it.id, desc: it.desc, img: it.img || "", price: it.price || "" });
+const pub = (it) => ({ id: it.id, desc: it.desc, img: it.img || "", price: it.price || "", link: /^https?:\/\/\S+$/i.test(it.link || "") ? it.link : "" });
 const libre = (it) => it.desc && it.desc.trim() && !it.buyer && !it.bought;
 export async function onRequest({ request, env }) {
   const ft = request.headers.get("x-key") || "";
