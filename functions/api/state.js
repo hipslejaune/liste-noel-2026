@@ -9,6 +9,8 @@ export async function onRequest({ request, env }) {
   if (request.method === "PUT") {
     let body; try { body = await request.json(); } catch { return J({ error: "json" }, 400); }
     if (!body || typeof body.data !== "object") return J({ error: "data" }, 400);
+    // Protection contre l'écrasement : un écran pas à jour (base différente) ne peut pas remplacer la liste.
+    if (cur.data && body.base !== cur.rev) return J({ conflict: true, rev: cur.rev, data: cur.data }, 409);
     // Réservations faites par la famille entre-temps : on les garde si l'écran de l'éditeur n'était pas à jour.
     let merged = false;
     if (typeof body.base === "number" && body.base !== cur.rev && cur.data && cur.data.kids && body.data.kids) {
