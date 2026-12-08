@@ -93,6 +93,10 @@ body.famille #fam,body.famille #enf,body.famille #copier,body.famille #copier-fa
 .fcard .act{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;align-items:center}
 .fcard input{padding:9px;border-radius:8px;border:1px solid var(--ligne);background:rgba(0,0,0,.4);color:#fff;font-size:16px;width:130px}
 @media(max-width:760px){.fcard{grid-template-columns:72px 1fr}.fcard .act{grid-column:1/-1;justify-content:stretch}.fcard .act input{flex:1}}
+.onglets{display:flex;gap:6px;margin-bottom:12px;position:sticky;top:0;z-index:5}
+.onglet{flex:1;min-width:0;padding:11px 4px;border-radius:12px;border:1px solid var(--ligne);background:rgba(0,0,0,.55);color:#fff;font:inherit;font-size:15px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.onglet.on{background:linear-gradient(#e8c66a,#b8892a);color:#2a1a00;font-weight:700;border-color:transparent}
+.enfant.off,.fk.off{display:none}
 </style>
 </head>
 <body>
@@ -108,6 +112,7 @@ body.famille #fam,body.famille #enf,body.famille #copier,body.famille #copier-fa
   </div>
   <section class="pan" id="vue-fam" style="display:none">
     <div id="mes-res"></div>
+    <div class="onglets" id="onglets-fam"></div>
     <div id="fam-kids"></div>
   </section>
 
@@ -120,6 +125,7 @@ body.famille #fam,body.famille #enf,body.famille #copier,body.famille #copier-fa
 
   <section class="pan" id="enf">
     <h2>🧸 Les enfants</h2>
+    <div class="onglets" id="onglets-enf"></div>
     <div id="enf-blocs"></div>
   </section>
 </main>
@@ -203,6 +209,17 @@ function vignette(item,charge){
   im.src=item.img;p.appendChild(im);return p;
 }
 
+/* ---------- onglets enfants ---------- */
+function ongletsMaj(host,blocs,list,key){
+  var cur=lsGet(key,"");if(!list.some(function(x){return x.id===cur}))cur=list.length?list[0].id:"";
+  host.textContent="";
+  list.forEach(function(x){
+    var b=el("button",{class:"onglet"+(x.id===cur?" on":""),text:x.label});
+    b.addEventListener("click",function(){lsSet(key,x.id);ongletsMaj(host,blocs,list,key);window.scrollTo(0,0)});
+    host.appendChild(b);
+  });
+  blocs.forEach(function(b){b.classList.toggle("off",b.getAttribute("data-k")!==cur)});
+}
 /* ---------- rendu ---------- */
 function champDesc(item,placeholder){
   var inp=el("input",{type:"text",placeholder:placeholder,"aria-label":"Description ou lien"});inp.value=item.desc||"";
@@ -281,7 +298,7 @@ function rendre(enCours,item){
   /* enfants */
   var E=$("#enf-blocs");E.textContent="";
   S.kids.forEach(function(k){
-    var bloc=el("div",{class:"enfant"},[el("h3",{text:"🎁 "+k.name})]);
+    var bloc=el("div",{class:"enfant","data-k":k.id},[el("h3",{text:"🎁 "+k.name})]);
     bloc.appendChild(el("div",{class:"entete kid"},[el("span",{text:"Image"}),el("span",{text:"Idée cadeau / lien"}),el("span",{text:"Qui l'achète"}),el("span",{text:"Prix"}),el("span",{text:"Acheté"}),el("span",{text:"Ordre"}),el("span")]));
     k.items.forEach(function(it){
       var sel=el("select",{"aria-label":"Responsable de l'achat"});
@@ -298,6 +315,7 @@ function rendre(enCours,item){
     add.addEventListener("click",function(){k.items.push({id:uid(),desc:"",img:"",imgFor:"",buyer:"",bought:false});planifier();rendre();var ins=document.querySelectorAll("#enf-blocs .enfant")[S.kids.indexOf(k)].querySelectorAll(".ligne.kid input[type=text]");if(ins.length)ins[ins.length-1].focus()});
     bloc.appendChild(add);E.appendChild(bloc);
   });
+  ongletsMaj($("#onglets-enf"),[].slice.call(E.children),S.kids.map(function(k){return {id:k.id,label:k.name+" ("+k.items.length+")"}}),"lnoel-onglet");
 }
 $("#fam-add").addEventListener("click",function(){S.members.push({id:uid(),name:"",desc:"",img:"",imgFor:""});planifier();rendre();var n=$("#fam-lignes").querySelectorAll(".nom input");if(n.length)n[n.length-1].focus()});
 $("#copier").addEventListener("click",function(){
@@ -335,7 +353,7 @@ function fVue(r){
   var K=$("#fam-kids");K.textContent="";
   var tot=0;
   r.kids.forEach(function(k){
-    var bloc=el("div",{class:"fk"},[el("h3",{text:"🧸 "+k.name})]);
+    var bloc=el("div",{class:"fk","data-k":k.id},[el("h3",{text:"🧸 "+k.name})]);
     if(!k.items.length)bloc.appendChild(el("p",{class:"pr",text:"Rien de libre pour le moment."}));
     k.items.forEach(function(it){
       tot++;
@@ -353,6 +371,7 @@ function fVue(r){
     });
     K.appendChild(bloc);
   });
+  ongletsMaj($("#onglets-fam"),[].slice.call(K.children),r.kids.map(function(k){return {id:k.id,label:k.name+" ("+k.items.length+")"}}),"lnoel-onglet-fam");
 }
 var fBusy=false;
 function fCharger(){
