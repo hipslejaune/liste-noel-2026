@@ -240,7 +240,7 @@ function ongletsMaj(host,blocs,list,key){
   host.textContent="";
   list.forEach(function(x){
     var b=el("button",{class:"onglet"+(x.id===cur?" on":""),text:x.label});
-    b.addEventListener("click",function(){lsSet(key,x.id);ongletsMaj(host,blocs,list,key);window.scrollTo(0,0)});
+    b.addEventListener("click",function(){lsSet(key,x.id);ongletsMaj(host,blocs,list,key)});
     host.appendChild(b);
   });
   blocs.forEach(function(b){b.classList.toggle("off",b.getAttribute("data-k")!==cur)});
